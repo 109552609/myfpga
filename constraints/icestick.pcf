@@ -1,0 +1,5 @@
+# iCEstick (iCE40-HX1K-TQ144)
+# 12 MHz MEMS oscillator -> pin 21
+# LED D1 (red)            -> pin 99
+set_io clk 21
+set_io led 99
