@@ -33,12 +33,17 @@ compiler and a `yosys-config` shim that upstream projects expect):
 
 ## 内网 / 离线部署
 
-目标机器不能联网时，用 `setup-offline.sh` 配合 GitHub Release 里的依赖包
-（121 个 deb，约 227 MB）安装，然后 `./run-all.sh` 一键验证。
+依赖包已随仓库提供：`vendor/debs/` 里是 121 个 deb（约 228 MB），clone 或下载 ZIP
+就全都有了，不需要另外下载任何东西。目标机器不能联网时：
+
+```sh
+./setup-offline.sh     # 用 vendor/debs 建本地 apt 仓库并安装
+./run-all.sh           # 一键验证：6 项全 PASS
+```
 
 完整步骤见 **[REPRODUCE.md](REPRODUCE.md)**，包括：
 
-- 在有网机器上准备哪两样东西、怎么校验；
+- 怎么下载和校验依赖包；
 - 内网机器上的安装与验证命令；
 - 每个工程的单独跑法、期望输出、产物大小；
 - 系统版本不匹配时的替代方案；

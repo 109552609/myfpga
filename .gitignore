@@ -1,5 +1,6 @@
 build/
-vendor/debs/
+
+# vendor/debs/ 是故意入库的：内网机器没有外网，依赖包必须随仓库一起带走
 
 # 第三方工程的构建产物（源码在 vendor/，产物不入库）
 *.vcd

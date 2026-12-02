@@ -44,9 +44,14 @@ repository (`deb [trusted=yes] file://.../vendor/debs ./`) rather than
 `dpkg -i`, so apt resolves dependencies and never downgrades a newer system
 package. `REPRODUCE.md` is the user-facing manual.
 
-The deb bundle itself is a GitHub Release asset (`offline-deps-v1`), not git
-content: 121 packages, ~227 MB, Debian 13 amd64. `tools/fetch-deps.sh` pulls it
-into `vendor/debs/`.
+The debs are committed to git under `vendor/debs/` (121 packages, ~228 MB,
+Debian 13 amd64) so that a single clone or ZIP download is everything an
+intranet machine needs — the user has no internet-connected machine to fetch a
+separate bundle from. Largest single file is 59 MB, under GitHub's 100 MB limit.
+
+A Release (`offline-deps-v1`) holds the same set as one tarball for convenience;
+`tools/fetch-deps.sh` unpacks it into `vendor/debs/` if that directory is ever
+missing. Do not re-add `vendor/debs/` to `.gitignore`.
 
 Gotchas learned while building the bundle:
 

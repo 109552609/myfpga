@@ -7,51 +7,42 @@
 
 ---
 
-## 0. 你要带走两样东西
+## 0. 你要带走的东西
 
-| 内容 | 大小 | 说明 |
+**只有一个：整个仓库目录（约 240 MB）。** 依赖包已经提交在 `vendor/debs/` 里，
+不需要另外下载任何东西。
+
+| 内容 | 大小 | 位置 |
 | --- | --- | --- |
-| 本仓库（`myfpga`） | ~5 MB | 源码 + 脚本 + 文档 + 5 个工程 |
-| 依赖包 `fpga-offline-deps-debian13-amd64.tar.gz` | ~227 MB | 121 个 deb，含完整依赖闭包 |
-
-依赖包放在 GitHub Release 里（git 仓库不适合放几百 MB 的二进制）：
-
-```
-https://github.com/109552609/myfpga/releases/download/offline-deps-v1/fpga-offline-deps-debian13-amd64.tar.gz
-```
-
-校验值（务必核对，避免传输损坏）：
-
-```
-sha256: e9a9c2b5aa98634ea3d4b8bf476fead56e21817ce89fcc43a2ffeadfeba40a88
-```
+| 源码 + 脚本 + 文档 + 5 个工程 | ~6 MB | 仓库主体 |
+| 离线依赖包（121 个 deb） | ~228 MB | `vendor/debs/` |
 
 ---
 
-## 1. 在有网的机器上准备
+## 1. 下载仓库
+
+在一台能访问 GitHub 的机器上：
 
 ```sh
 git clone https://github.com/109552609/myfpga.git
 cd myfpga
-
-# 下载依赖包并解压到 vendor/debs/
-./tools/fetch-deps.sh
+ls vendor/debs/*.deb | wc -l     # 应该是 121
 ```
 
-如果下载不了，就手动做同样的事：
+如果那台机器不能装 git，直接在 GitHub 页面点 **Code → Download ZIP** 也一样，
+解压后目录结构相同。
+
+下载完成后，把整个 `myfpga` 目录拷到内网机器（U 盘 / 内网 scp / 共享目录都行）。
+
+### 校验依赖包完整性（可选，建议做）
+
+`vendor/debs/MANIFEST.txt` 里有每个包的 sha256：
 
 ```sh
-curl -fL -o /tmp/fpga-offline-deps-debian13-amd64.tar.gz \
-  https://github.com/109552609/myfpga/releases/download/offline-deps-v1/fpga-offline-deps-debian13-amd64.tar.gz
-
-sha256sum /tmp/fpga-offline-deps-debian13-amd64.tar.gz   # 对比上面的校验值
-
-mkdir -p vendor/debs
-tar -xzf /tmp/fpga-offline-deps-debian13-amd64.tar.gz -C vendor/debs --strip-components=1
-ls vendor/debs/*.deb | wc -l    # 应该是 121
+cd vendor/debs
+sha256sum -c <(grep '  ' MANIFEST.txt | sed 's/^/&/') 2>/dev/null | grep -v OK
+# 没有输出 = 全部一致
 ```
-
-做完后整个 `myfpga` 目录约 235 MB，把它整个拷到内网机器（U 盘 / 内网 scp / 共享目录都行）。
 
 ---
 
@@ -325,11 +316,9 @@ apt-get download $(apt-cache depends --recurse --no-recommends --no-suggests \
 # 1. 造一个干净的 Debian 13（minbase，没有 make、没有工具链）
 sudo debootstrap --variant=minbase trixie /tmp/chroot http://deb.debian.org/debian
 
-# 2. 把仓库和依赖包放进去
-sudo mkdir -p /tmp/chroot/work/vendor/debs
+# 2. 把仓库整个放进去（依赖包就在 vendor/debs/ 里）
+sudo mkdir -p /tmp/chroot/work
 sudo tar -C . --exclude=.git -cf - . | sudo tar -C /tmp/chroot/work -xf -
-sudo tar -xzf fpga-offline-deps-debian13-amd64.tar.gz \
-     -C /tmp/chroot/work/vendor/debs --strip-components=1
 
 # 3. 断网运行（unshare -n 切断所有网络接口）
 sudo mount -t proc proc /tmp/chroot/proc
@@ -377,7 +366,8 @@ sudo unshare -n ./run-all.sh
 ## 9. 常见问题
 
 **Q: `./setup-offline.sh` 报 `离线依赖包不存在`**
-A: 你只拷了 git 仓库，没拷依赖包。按第 1 节把 tar.gz 解压到 `vendor/debs/`。
+A: `vendor/debs/` 里应该有 121 个 deb。没有的话，说明下载被中断或用了旧的浅克隆，
+重新 clone 一次（或 `git checkout main && git pull`）。
 
 **Q: apt 报 `Release file is not valid yet` 或签名错误**
 A: 本地仓库用的是 `[trusted=yes]`，正常不会有签名问题；如果报错，检查
