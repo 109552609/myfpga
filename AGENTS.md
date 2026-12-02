@@ -20,3 +20,17 @@ Open-source FPGA flow, no vendor tools. Target board: iCEstick (iCE40-HX1K-TQ144
   `build/blink.rpt` holds `fmax` and `utilization`.
 - This container is headless, so GTKWave cannot open a window; use `make wave`
   or read `build/blink.vcd` elsewhere.
+
+## Third-party projects tried (kept outside this repo)
+
+Cloned to `/workspace/project/fpga-projects`, not tracked here:
+
+| Project | Result |
+| --- | --- |
+| `YosysHQ/picorv32` | `make test_ez` and full `make test` pass. Full test needs `gcc-riscv64-unknown-elf` and `TOOLCHAIN_PREFIX=riscv64-unknown-elf-` |
+| `picorv32/picosoc` | SoC simulation (`make hx8ksim`) and HX8K bitstream (`make hx8kdemo.bin`) OK; needs the `yosys-config` shim from `setup.sh` |
+| `Obijuan/open-fpga-verilog-tutorial` | `ICESTICK/T03-inv` builds after porting `arachne-pnr` to `nextpnr-ice40` and deleting the duplicate `wire` declarations that iverilog 12 rejects |
+| `BrunoLevy/learn-fpga` (FemtoRV) | `make ICESTICK.synth` overflows the HX1K (1303 > 1280 LC); `make ICEBREAKER.synth` fits (17.9 MHz) |
+
+Note: `build/` artifacts in those projects are large; `make clean` there before
+copying the workspace around.

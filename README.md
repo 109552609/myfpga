@@ -24,6 +24,13 @@ Install on Debian/Ubuntu:
 sudo apt install yosys iverilog gtkwave nextpnr-ice40 fpga-icestorm verilator
 ```
 
+Or restore the whole environment in one shot (also installs the RISC-V cross
+compiler and a `yosys-config` shim that upstream projects expect):
+
+```sh
+./setup.sh
+```
+
 ## Layout
 
 ```
