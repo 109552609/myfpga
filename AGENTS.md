@@ -21,16 +21,54 @@ Open-source FPGA flow, no vendor tools. Target board: iCEstick (iCE40-HX1K-TQ144
 - This container is headless, so GTKWave cannot open a window; use `make wave`
   or read `build/blink.vcd` elsewhere.
 
-## Third-party projects tried (kept outside this repo)
+## Third-party projects (vendored under `vendor/`)
 
-Cloned to `/workspace/project/fpga-projects`, not tracked here:
+Upstream URLs, commit SHAs, licences and local patches are recorded in
+`vendor/README.md`. All four are trimmed to source only (upstream trees are
+100–280 MB, mostly `.vcd` dumps and tutorial images) and each builds standalone:
 
-| Project | Result |
-| --- | --- |
-| `YosysHQ/picorv32` | `make test_ez` and full `make test` pass. Full test needs `gcc-riscv64-unknown-elf` and `TOOLCHAIN_PREFIX=riscv64-unknown-elf-` |
-| `picorv32/picosoc` | SoC simulation (`make hx8ksim`) and HX8K bitstream (`make hx8kdemo.bin`) OK; needs the `yosys-config` shim from `setup.sh` |
-| `Obijuan/open-fpga-verilog-tutorial` | `ICESTICK/T03-inv` builds after porting `arachne-pnr` to `nextpnr-ice40` and deleting the duplicate `wire` declarations that iverilog 12 rejects |
-| `BrunoLevy/learn-fpga` (FemtoRV) | `make ICESTICK.synth` overflows the HX1K (1303 > 1280 LC); `make ICEBREAKER.synth` fits (17.9 MHz) |
+| Project | Command | Expected |
+| --- | --- | --- |
+| picorv32 | `make -C vendor/picorv32 test TOOLCHAIN_PREFIX=riscv64-unknown-elf- COMPRESSED_ISA=` | `ALL TESTS PASSED.` (90838 instructions) |
+| picosoc | `make -C vendor/picorv32/picosoc hx8kdemo_fw.hex hx8ksim hx8kdemo.bin CROSS=riscv64-unknown-elf-` | UART prints `Booting..`; 5141/7680 LC |
+| icestick-t03-inv | `make -C vendor/icestick-t03-inv sim sint` | `FIN de la simulacion`; 3 LC |
+| femtosoc | `make -C vendor/femtosoc ICESTICK.synth` (must fail: 1303/1280) then `ICEBREAKER.synth` (2395/5280) | |
 
-Note: `build/` artifacts in those projects are large; `make clean` there before
-copying the workspace around.
+`./run-all.sh` runs all of them and prints a PASS/FAIL summary; the femtosoc
+HX1K overflow counts as PASS (it is the expected outcome).
+
+## Offline / intranet deployment
+
+`setup-offline.sh` installs from `vendor/debs/*.deb` via a generated local apt
+repository (`deb [trusted=yes] file://.../vendor/debs ./`) rather than
+`dpkg -i`, so apt resolves dependencies and never downgrades a newer system
+package. `REPRODUCE.md` is the user-facing manual.
+
+The deb bundle itself is a GitHub Release asset (`offline-deps-v1`), not git
+content: 121 packages, ~227 MB, Debian 13 amd64. `tools/fetch-deps.sh` pulls it
+into `vendor/debs/`.
+
+Gotchas learned while building the bundle:
+
+- `make` is not a dependency of any toolchain package — it must be named
+  explicitly or minimal systems fail with `make: not found`.
+- `fpga-icestorm-chipdb` is only a **Recommends** of `fpga-icestorm`. Computing
+  the closure with `apt-cache depends --recurse --no-recommends` silently drops
+  it, and `icetime` then fails with `Can't find chipdb file for device 5k`.
+- GTKWave is deliberately excluded: it drags in ~96 MB of GTK/fonts and is
+  useless without a display. Use `sim/vcd2txt.py` instead.
+
+Validation recipe (reproducible, proves the bundle needs no network):
+
+```sh
+sudo debootstrap --variant=minbase trixie /tmp/chroot http://deb.debian.org/debian
+sudo mount -t proc proc /tmp/chroot/proc && sudo mount --bind /dev /tmp/chroot/dev
+sudo unshare -n chroot /tmp/chroot /bin/bash -c 'cd /work && ./setup-offline.sh && ./run-all.sh'
+```
+
+Result: 6/6 PASS. Re-run this after changing the package list.
+
+## Workspace scratch area
+
+Original upstream clones live in `/workspace/project/fpga-projects` (not
+tracked here) and are large; `make clean` there before copying the workspace.

@@ -31,7 +31,20 @@ compiler and a `yosys-config` shim that upstream projects expect):
 ./setup.sh
 ```
 
-## Layout
+## 内网 / 离线部署
+
+目标机器不能联网时，用 `setup-offline.sh` 配合 GitHub Release 里的依赖包
+（121 个 deb，约 227 MB）安装，然后 `./run-all.sh` 一键验证。
+
+完整步骤见 **[REPRODUCE.md](REPRODUCE.md)**，包括：
+
+- 在有网机器上准备哪两样东西、怎么校验；
+- 内网机器上的安装与验证命令；
+- 每个工程的单独跑法、期望输出、产物大小；
+- 系统版本不匹配时的替代方案；
+- 我怎么在一个断网的干净 Debian 13 里验证这套包确实可用。
+
+## 仓库里有什么
 
 ```
 src/blink.v          LED blinker (parameterized clock divider)
@@ -39,7 +52,18 @@ src/icestick_top.v   board wrapper: pins the design to a real device
 sim/blink_tb.v       self-checking testbench
 sim/vcd2txt.py       ASCII waveform renderer for headless machines
 constraints/         pin constraints (.pcf)
-build/              generated output (git-ignored)
+build/               generated output (git-ignored)
+
+setup.sh             在线安装工具链（apt）
+setup-offline.sh     离线安装工具链（用 vendor/debs 建本地 apt 仓库）
+run-all.sh           一键跑全部工程，输出 PASS/FAIL 汇总
+tools/fetch-deps.sh  在有网机器上下载离线依赖包
+REPRODUCE.md         内网离线复现手册
+
+vendor/picorv32          picorv32 CPU + picosoc（SoC）
+vendor/icestick-t03-inv  教程 T03 非门（已迁移到 nextpnr）
+vendor/femtosoc          FemtoRV 的 RISC-V SoC
+vendor/README.md         上游地址、提交号、许可证、改了哪里
 ```
 
 ## Usage
@@ -91,4 +115,22 @@ toggles against the expected value.
 
 ```sh
 make bit PCF=constraints/myboard.pcf TOP=my_top DEVICE=hx8k PACKAGE=ct256 FREQ_MHZ=100
+```
+
+## 第三方工程（vendor/）
+
+全部来自上游开源仓库，已裁剪到可直接构建（见 `vendor/README.md`）：
+
+| 工程 | 跑法 | 实测结果 |
+| --- | --- | --- |
+| picorv32 | `make -C vendor/picorv32 test TOOLCHAIN_PREFIX=riscv64-unknown-elf- COMPRESSED_ISA=` | `ALL TESTS PASSED.`（90838 条指令，CPI 4.58） |
+| picosoc | `make -C vendor/picorv32/picosoc hx8kdemo_fw.hex hx8ksim hx8kdemo.bin CROSS=riscv64-unknown-elf-` | UART 打印 `Booting..`；5141/7680 LC；`hx8kdemo.bin` 135100 B |
+| icestick-t03-inv | `make -C vendor/icestick-t03-inv sim sint` | 非门 3 个 LC；`inv.bin` 32220 B |
+| femtosoc (HX1K) | `make -C vendor/femtosoc ICESTICK.synth` | 预期溢出：1303/1280 LC |
+| femtosoc (UP5K) | `make -C vendor/femtosoc ICEBREAKER.synth` | 2395/5280 LC，17.89 MHz；`femtosoc.bin` 104090 B |
+
+一键跑全部并给出 PASS/FAIL 汇总：
+
+```sh
+./run-all.sh
 ```
