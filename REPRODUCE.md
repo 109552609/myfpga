@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | 源码 + 脚本 + 文档 + 6 个工程 | ~6 MB | 仓库主体 |
 | 离线依赖包（124 个 deb） | ~230 MB | `vendor/debs/` |
-| VSCode 插件 TerosHDL（.vsix） | 69 MB | `tools/vscode/` |
+| VSCode 插件 4 个（.vsix） | 71 MB | `tools/vscode/` |
 
 ---
 
@@ -99,7 +99,7 @@ VSCode 内置不支持 VHDL，`.vhd` 文件会按纯文本打开、没有任何�
 内网打不开，所以安装包也一起带过来了：
 
 ```sh
-code --install-extension tools/vscode/teroshdl-7.0.3.vsix
+./tools/vscode/install-extensions.sh    # 自动找 code / code-server，一次装 4 个
 ```
 
 装完重启 VSCode，打开 `vhdl/blink.vhd` 应看到 VHDL 关键字着色。

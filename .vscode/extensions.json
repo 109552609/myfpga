@@ -1,5 +1,7 @@
 {
     "recommendations": [
-        "teros-technology.teroshdl"
+        "teros-technology.teroshdl",
+        "lramseyer.vaporview",
+        "Vinrobot.vhdl-formatter"
     ]
 }

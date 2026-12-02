@@ -84,8 +84,10 @@ tracked here) and are large; `make clean` there before copying the workspace.
 
 ## Editor support
 
-`tools/vscode/teroshdl-7.0.3.vsix` holds the TerosHDL extension so the
-intranet machine can install it offline (`code --install-extension`).
+`tools/vscode/` holds the extensions as `.vsix` (TerosHDL, vaporview,
+VerilogHDL, VHDL Formatter) plus `install-extensions.sh`, which installs all of
+them via `code` / `code-server`. Works offline; TerosHDL bundles its own
+`vhdl_ls` binary, so no runtime download is needed.
 `.vscode/settings.json` maps `.vhd/.vhdl/.vho` to the `vhdl` language id;
 VSCode has no built-in VHDL support, which is why files show up as plain
 text until the extension is installed.

@@ -222,21 +222,30 @@ VSCode 内置**不支持 VHDL**。没装扩展时，`.vhd` 文件按"纯文本"�
 确认方法：`Ctrl+K` 然后 `M`，如果能选到 `VHDL`，说明扩展在；
 如果列表里没有，就是没装扩展。
 
-### 安装 TerosHDL（内网离线）
+### 安装编辑器插件（内网离线）
 
-插件市场在内网打不开，所以安装包已经放进仓库：
+插件市场在内网打不开，所以安装包已经放进仓库（4 个，共约 71 MB）：
 
 ```sh
-# 图形界面：扩展面板右上角 ... -> Install from VSIX...
-# 或者命令行：
-code --install-extension tools/vscode/teroshdl-7.0.3.vsix
+./tools/vscode/install-extensions.sh          # 自动找 code / code-server，一键全装
+./tools/vscode/install-extensions.sh --list   # 只看清单
 ```
+
+| 插件 | 体积 | 作用 |
+| --- | --- | --- |
+| TerosHDL 7.0.3 | 69 MB | 高亮、补全、诊断、层次图、FSM 图、调仿真器 |
+| vaporview 1.6.1 | 1.2 MB | 编辑器内看波形（VCD / FST / GHW） |
+| VerilogHDL 1.29.1 | 0.9 MB | Verilog/SystemVerilog 支持（可选，和 TerosHDL 语法重叠） |
+| VHDL Formatter 1.0.5 | 13 KB | 格式化 VHDL（`Shift+Alt+F`） |
+
+图形界面也行：扩展面板右上角 `...` → `Install from VSIX...`。装完执行
+`Developer: Reload Window`。细节见 `tools/vscode/README.md`。
 
 装完重启 VSCode，打开 `vhdl/blink.vhd`，右下角应显示 `VHDL` 且关键字有颜色。
 
 TerosHDL 注册了这些扩展名：`.vhd` `.vhdl` `.vho`（VHDL）、`.v` `.vh` `.vl`（Verilog）、
 `.sv` `.svh`（SystemVerilog）。仓库的 `.vscode/settings.json` 已写好文件关联，
-`.vscode/extensions.json` 已把 TerosHDL 列为推荐扩展。
+`.vscode/extensions.json` 已把它们列为推荐扩展。
 
 ### 把 TerosHDL 接到 GHDL
 
