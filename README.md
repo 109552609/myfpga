@@ -102,6 +102,104 @@ SB_IO:        2 / 112
 Max frequency for clk: 122.56 MHz (PASS at 12.00 MHz)
 ```
 
+## 单独验证每个工程
+
+所有命令都在**仓库根目录**执行。带 `-C` 的命令会自己切到子目录，不需要手动 `cd`。
+
+> Verilog 是编译型流程：`make sim` 内部就是 `iverilog`（编译）+ `vvp`（运行），
+> 屏幕上的输出就是仿真跑出来的结果，没有额外要执行的东西。
+> 用 `make -n sim` 可以看到它实际展开成哪两条命令。
+
+### 1. blink（自己的设计）
+
+```sh
+make clean && make sim lint bit
+```
+
+期望：
+
+```
+PASS: 20 toggles in 40 clocks (half period 2 clocks)
+ICESTORM_LC:  68/ 1280
+```
+
+产物：`build/blink.bin`（32220 字节）
+
+### 2. picorv32（RISC-V CPU 指令测试）
+
+```sh
+make -C vendor/picorv32 clean
+make -C vendor/picorv32 test TOOLCHAIN_PREFIX=riscv64-unknown-elf- COMPRESSED_ISA=
+```
+
+两个参数不能省：`TOOLCHAIN_PREFIX` 覆盖 Makefile 里写死的工具链路径，
+`COMPRESSED_ISA=` 关掉 R 压缩指令（Debian 的 riscv 工具链没编 rv32imc 的 libgcc）。
+
+期望：`ALL TESTS PASSED.`（90838 条指令，CPI 4.58）
+
+### 3. picosoc（C 固件 → SoC 仿真 → bitstream）
+
+```sh
+make -C vendor/picorv32/picosoc hx8kdemo_fw.hex hx8ksim hx8kdemo.bin CROSS=riscv64-unknown-elf-
+```
+
+期望：UART 打印 `Booting..` / `Press ENTER to continue..`；`ICESTORM_LC: 5141/ 7680`
+
+产物：`vendor/picorv32/picosoc/hx8kdemo.bin`（135100 字节）
+
+### 4. 教程非门
+
+```sh
+make -C vendor/icestick-t03-inv clean
+make -C vendor/icestick-t03-inv sim sint
+```
+
+期望：`FIN de la simulacion`；`ICESTORM_LC: 3/ 1280`
+
+产物：`vendor/icestick-t03-inv/inv.bin`（32220 字节）
+
+### 5. FemtoRV（先失败，再成功）
+
+```sh
+make -C vendor/femtosoc clean
+make -C vendor/femtosoc ICESTICK.synth      # 预期失败：1303/1280，芯片装不下
+make -C vendor/femtosoc ICEBREAKER.synth    # 预期成功：2395/5280
+```
+
+这一步只做综合，没有仿真，所以它不是"运行"，而是验证设计能否塞进芯片。
+
+产物：`vendor/femtosoc/femtosoc.bin`（104090 字节）
+
+### 检查全部产物
+
+```sh
+ls -l build/blink.bin \
+      vendor/picorv32/picosoc/hx8kdemo.bin \
+      vendor/icestick-t03-inv/inv.bin \
+      vendor/femtosoc/femtosoc.bin
+```
+
+大小应依次为 32220 / 135100 / 32220 / 104090 字节。
+
+### 证明真的不需要联网
+
+```sh
+sudo unshare -n ./run-all.sh; echo "退出码=$?"
+```
+
+`unshare -n` 切断该进程的所有网络接口，能跑通即说明全程没有访问外网。
+以 root 运行会让工作目录产物变成 root 所有，必要时 `sudo chown -R $USER .` 收回。
+
+### 日志
+
+`run-all.sh` 把每一步的完整输出写到 `/tmp/run_*.log`：
+
+```
+/tmp/run_blink.log            /tmp/run_tutorial.log
+/tmp/run_picorv32.log         /tmp/run_femtosoc_hx1k.log
+/tmp/run_picosoc.log          /tmp/run_femtosoc_up5k.log
+```
+
 ## Design
 
 `blink` toggles an LED once every `CLK_HZ / (2 * BLINK_HZ)` clock cycles.
@@ -124,15 +222,15 @@ make bit PCF=constraints/myboard.pcf TOP=my_top DEVICE=hx8k PACKAGE=ct256 FREQ_M
 
 ## 第三方工程（vendor/）
 
-全部来自上游开源仓库，已裁剪到可直接构建（见 `vendor/README.md`）：
+全部来自上游开源仓库，已裁剪到可直接构建（见 `vendor/README.md`）。命令见上一节
+「单独验证每个工程」，这里只列实测结果：
 
-| 工程 | 跑法 | 实测结果 |
+| 工程 | 内容 | 实测结果 |
 | --- | --- | --- |
-| picorv32 | `make -C vendor/picorv32 test TOOLCHAIN_PREFIX=riscv64-unknown-elf- COMPRESSED_ISA=` | `ALL TESTS PASSED.`（90838 条指令，CPI 4.58） |
-| picosoc | `make -C vendor/picorv32/picosoc hx8kdemo_fw.hex hx8ksim hx8kdemo.bin CROSS=riscv64-unknown-elf-` | UART 打印 `Booting..`；5141/7680 LC；`hx8kdemo.bin` 135100 B |
-| icestick-t03-inv | `make -C vendor/icestick-t03-inv sim sint` | 非门 3 个 LC；`inv.bin` 32220 B |
-| femtosoc (HX1K) | `make -C vendor/femtosoc ICESTICK.synth` | 预期溢出：1303/1280 LC |
-| femtosoc (UP5K) | `make -C vendor/femtosoc ICEBREAKER.synth` | 2395/5280 LC，17.89 MHz；`femtosoc.bin` 104090 B |
+| picorv32 | RISC-V CPU 核 + 指令测试 | `ALL TESTS PASSED.`（90838 条指令，CPI 4.58） |
+| picosoc | CPU + SPI Flash + UART 的完整 SoC | UART 打印 `Booting..`；5141/7680 LC |
+| icestick-t03-inv | 教程 T03 非门（已迁移到 nextpnr） | 3 个 LC，`inv.bin` 32220 B |
+| femtosoc | FemtoRV 的 RISC-V SoC | HX1K 溢出 1303/1280；UP5K 通过 2395/5280，17.89 MHz |
 
 一键跑全部并给出 PASS/FAIL 汇总：
 
