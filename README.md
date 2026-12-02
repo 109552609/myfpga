@@ -277,6 +277,43 @@ The testbench shrinks the parameters (`CLK_HZ=16`, `BLINK_HZ=4`) so a full
 toggle period fits in a few dozen simulation cycles, then checks the number of
 toggles against the expected value.
 
+### 时钟参数写错了会怎样（可以自己复现）
+
+`CLK_HZ` 是设计者对板子的**声明**，芯片和工具链都无法自动得知。写错不会报错，
+只会让 LED 的节奏不对。`sim/blink_clk_mismatch_tb.v` 把这件事做成可复现的实验：
+**设计参数一行不改，只改测试平台驱动的时钟周期**。
+
+```sh
+make mismatch        # 写 12 MHz、板子 50 MHz（等比缩小 1000 倍，秒出结果）
+make mismatch-real   # 同上，用真实频率，跑 1200 万个时钟周期
+make mismatch-slow   # 反向：写 50 MHz、板子其实是 12 MHz
+```
+
+`make mismatch` 的输出：
+
+```
+设计假设 CLK_HZ = 12000 Hz, BLINK_HZ = 1 Hz
+板子实际       = 50000 Hz (周期 20000.000 ns)
+设计期望周期   = 1000000000.000 ns  (1 Hz)
+实测 LED 周期  = 240000000.000 ns  (4.167 Hz)
+结论: 实际比设计意图快 4.167 倍 —— LED 闪得太快
+PASS: 偏差 4.1667 = 实际时钟/设计时钟 (50000/12000)
+```
+
+三件值得注意的事：
+
+1. **偏差恰好等于两个频率之比**（50/12 = 4.167）。测试平台把这个关系写成断言，
+   所以它不只是打印，而是一个能抓住回归的自检。
+2. 设计**永远认为自己是对的**：它按 `CLK_HZ` 算出 600 万个时钟是半秒，
+   仿真里没有任何内部信号能暴露这个错误——错的是它对外部世界的假设。
+3. 这类 bug 只能靠**单一事实来源**防：频率在一处定义，换板子时一并改。
+   当前 12 MHz 出现在三处（`blink.v` 默认值、`icestick_top.v` 例化、
+   `Makefile` 的 `FREQ_MHZ`），漏改一处就会出现"逻辑按 12 MHz 分频、
+   时序按 50 MHz 分析"的错配。
+
+默认 `SCALE=1000` 是等比缩小：时间数值同步缩小 1000 倍，**频率比例不变**，
+结论完全一样。这样既跑得快，又不失真。
+
 ## Porting to another board
 
 1. Add `constraints/<board>.pcf` with your clock and LED pins.

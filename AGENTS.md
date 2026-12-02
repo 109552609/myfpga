@@ -9,6 +9,10 @@ Open-source FPGA flow, no vendor tools. Target board: iCEstick (iCE40-HX1K-TQ144
 - `make wave` – GTKWave when `$DISPLAY` is set, else `sim/vcd2txt.py` (headless)
 - `make lint` – Verilator
 - `make bit` – Yosys -> nextpnr-ice40 -> icepack, output in `build/`
+- `make mismatch` – clock-parameter bug demo: DUT believes 12 MHz while the
+  testbench drives 50 MHz (`SCALE=1000` keeps it fast). `mismatch-real` uses the
+  real frequencies, `mismatch-slow` swaps the mistake. Self-checks that the
+  deviation equals the ratio of the two clock frequencies.
 
 ## Gotchas
 
@@ -18,6 +22,9 @@ Open-source FPGA flow, no vendor tools. Target board: iCEstick (iCE40-HX1K-TQ144
   IO pins exist; an unknown name fails with "package does not have a pin named".
 - nextpnr `--freq` is what produces the timing check; the JSON report in
   `build/blink.rpt` holds `fmax` and `utilization`.
+- `--freq` and the design's `CLK_HZ` parameter are independent declarations and
+  must agree. 12 MHz is currently repeated in `blink.v`, `icestick_top.v` and
+  the `Makefile`; changing board means changing all three.
 - This container is headless, so GTKWave cannot open a window; use `make wave`
   or read `build/blink.vcd` elsewhere.
 

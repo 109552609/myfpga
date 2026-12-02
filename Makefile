@@ -15,7 +15,7 @@ DESIGN_SRC := src/blink.v src/icestick_top.v
 SIM_SRC    := src/blink.v sim/blink_tb.v
 
 .DEFAULT_GOAL := all
-.PHONY: all sim lint synth pnr bit wave prog clean vhdl vhdl-wave
+.PHONY: all sim lint synth pnr bit wave prog clean vhdl vhdl-wave mismatch mismatch-real mismatch-slow
 
 all: sim bit
 
@@ -33,6 +33,28 @@ sim: | $(BUILD)
 wave: $(BUILD)/blink.vcd
 	@if [ -n "$$DISPLAY" ]; then gtkwave $(BUILD)/blink.vcd & \
 	else python3 sim/vcd2txt.py $(BUILD)/blink.vcd clk,rst_n,led; fi
+
+# --- clock mismatch demo ----------------------------------------------------
+# --- 时钟参数写错会怎样：设计仍写 CLK_HZ=12 MHz，测试平台按 50 MHz 驱动 --------
+# 参数是设计者对环境的声明；仿真里改时钟周期就能复现"写错"的后果。
+# The DUT keeps believing CLK_HZ=12 MHz while the testbench drives 50 MHz.
+MISMATCH_SRC := src/blink.v sim/blink_clk_mismatch_tb.v
+
+mismatch: | $(BUILD)
+	iverilog -g2012 -o $(BUILD)/mismatch $(MISMATCH_SRC)
+	vvp $(BUILD)/mismatch
+
+# Real frequencies: 12 million clocks, a few seconds of wall time.
+# 真实频率版本：要跑 1200 万个时钟周期，耗时几秒。
+mismatch-real: | $(BUILD)
+	iverilog -g2012 -o $(BUILD)/mismatch_real -Pblink_clk_mismatch_tb.SCALE=1 $(MISMATCH_SRC)
+	vvp $(BUILD)/mismatch_real
+
+# Reverse mistake: wrote 50 MHz, board is actually 12 MHz.
+# 反向错误：写的是 50 MHz，板子其实是 12 MHz。
+mismatch-slow: | $(BUILD)
+	iverilog -g2012 -o $(BUILD)/mismatch_slow -Pblink_clk_mismatch_tb.SWAP=1 $(MISMATCH_SRC)
+	vvp $(BUILD)/mismatch_slow
 
 # --- static checks ----------------------------------------------------------
 # --- 静态检查：只分析代码，不执行 ---------------------------------------------
