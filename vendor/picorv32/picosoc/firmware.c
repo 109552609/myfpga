@@ -17,6 +17,8 @@
  *
  */
 
+// 中文说明：PicoSoC 的示例固件——启动、串口打印、内存测试、SPI Flash 操作和性能基准。
+
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -30,6 +32,8 @@
 
 // a pointer to this is a null pointer, but the compiler does not
 // know that because "sram" is a linker symbol from sections.lds.
+// 这个指针的"地址"是 0（即空指针），但编译器不知道，
+// 因为 sram 只是链接脚本 sections.lds 里定义的一个符号。
 extern uint32_t sram;
 
 #define reg_spictrl (*(volatile uint32_t*)0x02000000)
@@ -62,6 +66,7 @@ void set_flash_qspi_flag()
 	uint32_t addr_cr1v = 0x800002;
 
 	// Read Any Register (RDAR 65h)
+	// 读任意寄存器（SPI 命令 0x65）
 	buffer[0] = 0x65;
 	buffer[1] = addr_cr1v >> 16;
 	buffer[2] = addr_cr1v >> 8;
@@ -72,6 +77,7 @@ void set_flash_qspi_flag()
 	uint8_t cr1v = buffer[5];
 
 	// Write Enable (WREN 06h) + Write Any Register (WRAR 71h)
+	// 写使能（0x06）+ 写任意寄存器（0x71）
 	buffer[0] = 0x71;
 	buffer[1] = addr_cr1v >> 16;
 	buffer[2] = addr_cr1v >> 8;
@@ -116,12 +122,14 @@ void set_flash_qspi_flag()
 	uint8_t buffer[8];
 
 	// Read Configuration Registers (RDCR1 35h)
+	// 读配置寄存器（0x35）
 	buffer[0] = 0x35;
 	buffer[1] = 0x00; // rdata
 	flashio(buffer, 2, 0);
 	uint8_t sr2 = buffer[1];
 
 	// Write Enable Volatile (50h) + Write Status Register 2 (31h)
+	// 易失写使能（0x50）+ 写状态寄存器 2（0x31）
 	buffer[0] = 0x31;
 	buffer[1] = sr2 | 2; // Enable QSPI
 	flashio(buffer, 2, 0x50);
@@ -280,6 +288,7 @@ void cmd_print_spi_state()
 uint32_t xorshift32(uint32_t *state)
 {
 	/* Algorithm "xor" from p. 4 of Marsaglia, "Xorshift RNGs" */
+	/* 伪随机数算法：Marsaglia 论文《Xorshift RNGs》第 4 页的 xor 版本 */
 	uint32_t x = *state;
 	x ^= x << 13;
 	x ^= x >> 17;
@@ -301,6 +310,7 @@ void cmd_memtest()
 	print("Running memtest ");
 
 	// Walk in stride increments, word access
+	// 按步长遍历整个内存，以 32 位字为单位读写
 	for (int i = 1; i <= cyc_count; i++) {
 		state = i;
 
@@ -323,6 +333,7 @@ void cmd_memtest()
 	}
 
 	// Byte access
+	// 以字节为单位访问，检查字节写入是否正确
 	for (int byte = 0; byte < 128; byte++) {
 		*(base_byte + byte) = (uint8_t) byte;
 	}

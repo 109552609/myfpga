@@ -17,6 +17,8 @@
  *
  */
 
+// 中文说明：HX8K 开发板的顶层：把 PicoSoC 的端口接到真实引脚。
+
 module hx8kdemo (
 	input clk,
 

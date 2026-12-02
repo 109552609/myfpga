@@ -1,10 +1,14 @@
 #!/bin/sh
 # Install the FPGA toolchain on a machine with no internet access.
+# 在无法联网的机器上安装 FPGA 工具链。
 #
 # It builds a local apt repository out of vendor/debs/*.deb and installs from it,
 # so apt still resolves dependencies and never downgrades an already-newer package.
+# 它用 vendor/debs/*.deb 生成一个本地 apt 仓库，再从该仓库安装；
+# 这样 apt 仍会自己解依赖，也不会把系统里更新的包降级。
 #
 # The debs are Debian 13 (trixie) amd64. See REPRODUCE.md before using another distro.
+# 这些 deb 是 Debian 13 (trixie) amd64 的；换发行版前先看 REPRODUCE.md。
 set -eu
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -45,6 +49,7 @@ $SUDO apt-get $APT_OPTS install -y --no-install-recommends \
     make python3
 
 # Debian's yosys package omits yosys-config, which several upstream projects call.
+# Debian 的 yosys 包没有 yosys-config，但好几个上游工程会调用它，这里补一个。
 if ! command -v yosys-config >/dev/null 2>&1; then
     $SUDO tee /usr/local/bin/yosys-config >/dev/null <<'YOSYS_CONFIG'
 #!/bin/sh

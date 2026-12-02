@@ -17,6 +17,8 @@
  *
  */
 
+// 中文说明：简易 UART：把并行字节变成串行位流发送（只实现发送方向）。
+
 module simpleuart #(parameter integer DEFAULT_DIV = 1) (
 	input clk,
 	input resetn,

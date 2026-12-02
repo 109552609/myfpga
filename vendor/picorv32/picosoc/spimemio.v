@@ -17,6 +17,8 @@
  *
  */
 
+// 中文说明：SPI Flash 存储器接口：CPU 从 Flash 取指，通过这个模块发出 SPI 读命令。
+
 module spimemio (
 	input clk, resetn,
 

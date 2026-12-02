@@ -4,6 +4,9 @@
 // distribute this software, either in source code form or as a compiled
 // binary, for any purpose, commercial or non-commercial, and by any
 // means.
+//
+// 中文说明：PicoRV32 的测试平台——把固件 hex 读进模拟存储器，
+// 驱动 CPU 取指执行，最后用测试计数器判断指令是否全部通过。
 
 `timescale 1 ns / 1 ps
 
@@ -326,6 +329,7 @@ module axi4_memory #(
 	task xorshift64_next;
 		begin
 			// see page 4 of Marsaglia, George (July 2003). "Xorshift RNGs". Journal of Statistical Software 8 (14).
+                    // 伪随机数：见 Marsaglia《Xorshift RNGs》（2003）第 4 页。
 			xorshift64_state = xorshift64_state ^ (xorshift64_state << 13);
 			xorshift64_state = xorshift64_state ^ (xorshift64_state >>  7);
 			xorshift64_state = xorshift64_state ^ (xorshift64_state << 17);

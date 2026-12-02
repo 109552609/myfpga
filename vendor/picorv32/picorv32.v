@@ -48,10 +48,12 @@
 `endif
 
 // uncomment this for register file in extra module
+// 取消注释后，寄存器堆改用独立模块实现（文件末尾有示例）
 // `define PICORV32_REGS picorv32_regs
 
 // this macro can be used to check if the verilog files in your
 // design are read in the correct order.
+// 这个宏可用来检查你的设计文件是否按正确顺序读入。
 `define PICORV32_V
 
 
@@ -100,6 +102,7 @@ module picorv32 #(
 	input      [31:0] mem_rdata,
 
 	// Look-Ahead Interface
+	// 前瞻接口：提前一个周期给出下一个存储器地址
 	output            mem_la_read,
 	output            mem_la_write,
 	output     [31:0] mem_la_addr,
@@ -107,6 +110,7 @@ module picorv32 #(
 	output reg [ 3:0] mem_la_wstrb,
 
 	// Pico Co-Processor Interface (PCPI)
+	// Pico 协处理器接口（PCPI）：外挂自定义指令单元
 	output reg        pcpi_valid,
 	output reg [31:0] pcpi_insn,
 	output     [31:0] pcpi_rs1,
@@ -117,6 +121,7 @@ module picorv32 #(
 	input             pcpi_ready,
 
 	// IRQ Interface
+	// 中断接口
 	input      [31:0] irq,
 	output reg [31:0] eoi,
 
@@ -155,6 +160,7 @@ module picorv32 #(
 `endif
 
 	// Trace Interface
+	// 执行跟踪接口：每条退休指令输出一个脉冲
 	output reg        trace_valid,
 	output reg [35:0] trace_data
 );
@@ -214,6 +220,7 @@ module picorv32 #(
 	task empty_statement;
 		// This task is used by the `assert directive in non-formal mode to
 		// avoid empty statement (which are unsupported by plain Verilog syntax).
+		// 非形式验证模式下，`assert 宏展开成这个空任务，避免出现空语句。
 		begin end
 	endtask
 
@@ -253,6 +260,7 @@ module picorv32 #(
 `endif
 
 	// Internal PCPI Cores
+	// 内置的 PCPI 协处理器（乘除法）
 
 	wire        pcpi_mul_wr;
 	wire [31:0] pcpi_mul_rd;
@@ -347,6 +355,7 @@ module picorv32 #(
 
 
 	// Memory Interface
+	// 存储器接口：取指和数据读写都走这里
 
 	reg [1:0] mem_state;
 	reg [1:0] mem_wordsize;
@@ -642,6 +651,7 @@ module picorv32 #(
 
 
 	// Instruction Decoder
+	// 指令译码器：把 32 位指令拆成控制信号
 
 	reg instr_lui, instr_auipc, instr_jal, instr_jalr;
 	reg instr_beq, instr_bne, instr_blt, instr_bge, instr_bltu, instr_bgeu;
@@ -1168,6 +1178,7 @@ module picorv32 #(
 
 
 	// Main State Machine
+	// 主状态机：fetch / execute / wait 的流转
 
 	localparam cpu_state_trap   = 8'b10000000;
 	localparam cpu_state_fetch  = 8'b01000000;
@@ -2100,28 +2111,34 @@ module picorv32 #(
 `endif
 
 	// Formal Verification
+	// 形式验证：仅在 FORMAL 模式下生效
 `ifdef FORMAL
 	reg [3:0] last_mem_nowait;
 	always @(posedge clk)
 		last_mem_nowait <= {last_mem_nowait, mem_ready || !mem_valid};
 
 	// stall the memory interface for max 4 cycles
+	// 存储器接口最多阻塞 4 个周期
 	restrict property (|last_mem_nowait || mem_ready || !mem_valid);
 
 	// resetn low in first cycle, after that resetn high
+	// 第一个周期 resetn 为低，之后保持为高
 	restrict property (resetn != $initstate);
 
 	// this just makes it much easier to read traces. uncomment as needed.
+	// 这些假设只为让波形/trace 更好读，按需取消注释
 	// assume property (mem_valid || !mem_ready);
 
 	reg ok;
 	always @* begin
 		if (resetn) begin
 			// instruction fetches are read-only
+			// 取指是只读操作
 			if (mem_valid && mem_instr)
 				assert (mem_wstrb == 0);
 
 			// cpu_state must be valid
+			// cpu_state 必须是合法状态
 			ok = 0;
 			if (cpu_state == cpu_state_trap)   ok = 1;
 			if (cpu_state == cpu_state_fetch)  ok = 1;
@@ -2171,6 +2188,8 @@ endmodule
 // memory resources to implement the processor register file.
 // Note that your implementation must match the requirements of
 // the PicoRV32 configuration. (e.g. QREGS, etc)
+// 这是 PICORV32_REGS 的示例实现：想用自定义存储器做寄存器堆时，
+// 可以按这个接口自己写一个（必须符合当前 PicoRV32 配置的要求）。
 module picorv32_regs (
 	input clk, wen,
 	input [5:0] waddr,
@@ -2246,6 +2265,7 @@ module picorv32_pcpi_mul #(
 	integer i, j;
 
 	// carry save accumulator
+	// 进位保留累加器（乘法器内部使用）
 	always @* begin
 		next_rd = rd;
 		next_rdx = rdx;
@@ -2545,6 +2565,7 @@ module picorv32_axi #(
 	output trap,
 
 	// AXI4-lite master memory interface
+	// AXI4-lite 主机存储器接口
 
 	output        mem_axi_awvalid,
 	input         mem_axi_awready,
@@ -2569,6 +2590,7 @@ module picorv32_axi #(
 	input  [31:0] mem_axi_rdata,
 
 	// Pico Co-Processor Interface (PCPI)
+	// Pico 协处理器接口（PCPI）：外挂自定义指令单元
 	output        pcpi_valid,
 	output [31:0] pcpi_insn,
 	output [31:0] pcpi_rs1,
@@ -2605,6 +2627,7 @@ module picorv32_axi #(
 `endif
 
 	// Trace Interface
+	// 执行跟踪接口：每条退休指令输出一个脉冲
 	output        trace_valid,
 	output [35:0] trace_data
 );
@@ -2732,6 +2755,7 @@ module picorv32_axi_adapter (
 	input clk, resetn,
 
 	// AXI4-lite master memory interface
+	// AXI4-lite 主机存储器接口
 
 	output        mem_axi_awvalid,
 	input         mem_axi_awready,
@@ -2756,6 +2780,7 @@ module picorv32_axi_adapter (
 	input  [31:0] mem_axi_rdata,
 
 	// Native PicoRV32 memory interface
+	// PicoRV32 原生存储器接口（valid/ready 握手）
 
 	input         mem_valid,
 	input         mem_instr,
@@ -2842,6 +2867,7 @@ module picorv32_wb #(
 	output trap,
 
 	// Wishbone interfaces
+	// Wishbone 总线接口
 	input wb_rst_i,
 	input wb_clk_i,
 
@@ -2855,6 +2881,7 @@ module picorv32_wb #(
 	output reg wbm_cyc_o,
 
 	// Pico Co-Processor Interface (PCPI)
+	// Pico 协处理器接口（PCPI）：外挂自定义指令单元
 	output        pcpi_valid,
 	output [31:0] pcpi_insn,
 	output [31:0] pcpi_rs1,
@@ -2891,6 +2918,7 @@ module picorv32_wb #(
 `endif
 
 	// Trace Interface
+	// 执行跟踪接口：每条退休指令输出一个脉冲
 	output        trace_valid,
 	output [35:0] trace_data,
 

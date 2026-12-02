@@ -1,4 +1,8 @@
 # Open-source FPGA flow: Icarus Verilog (sim) -> Yosys (synth) -> nextpnr (P&R) -> icepack (bitstream)
+# 开源 FPGA 流程：Icarus Verilog（仿真）-> Yosys（综合）-> nextpnr（布局布线）-> icepack（生成 bitstream）
+
+# Target device and board. Override on the command line, e.g. make bit DEVICE=hx8k PACKAGE=ct256.
+# 目标芯片与封装。可在命令行覆盖，例如 make bit DEVICE=hx8k PACKAGE=ct256。
 
 DEVICE   ?= hx1k
 PACKAGE  ?= tq144
@@ -19,6 +23,9 @@ $(BUILD):
 	@mkdir -p $(BUILD)
 
 # --- simulation -------------------------------------------------------------
+# --- 仿真：编译 testbench，然后用 vvp 运行 -------------------------------------
+# The recipe below is the actual "run": iverilog compiles, vvp executes.
+# 下面两行就是真正的"运行"：iverilog 负责编译，vvp 负责执行。
 sim: | $(BUILD)
 	iverilog -g2012 -Wall -o $(BUILD)/blink_sim $(SIM_SRC)
 	vvp $(BUILD)/blink_sim
@@ -28,10 +35,12 @@ wave: $(BUILD)/blink.vcd
 	else python3 sim/vcd2txt.py $(BUILD)/blink.vcd clk,rst_n,led; fi
 
 # --- static checks ----------------------------------------------------------
+# --- 静态检查：只分析代码，不执行 ---------------------------------------------
 lint:
 	verilator --lint-only -Wall --top-module $(TOP) $(DESIGN_SRC)
 
 # --- implementation ---------------------------------------------------------
+# --- 实现阶段：综合 -> 布局布线 -> 打包成 bitstream ----------------------------
 synth: $(BUILD)/blink.json
 pnr:   $(BUILD)/blink.asc
 bit:   $(BUILD)/blink.bin

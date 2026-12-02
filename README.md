@@ -71,6 +71,10 @@ vendor/femtosoc          FemtoRV 的 RISC-V SoC
 vendor/README.md         上游地址、提交号、许可证、改了哪里
 ```
 
+**注释是双语的**：所有源码里的英文注释都保留，中文翻译紧跟在下一行。
+自己写的代码、以及 vendor 里的核心 RTL / C 固件都已标注，
+代码逻辑没有任何改动（见 `vendor/README.md` 的"中文注释"一节）。
+
 ## Usage
 
 ```sh
@@ -143,7 +147,8 @@ make -C vendor/picorv32 test TOOLCHAIN_PREFIX=riscv64-unknown-elf- COMPRESSED_IS
 make -C vendor/picorv32/picosoc hx8kdemo_fw.hex hx8ksim hx8kdemo.bin CROSS=riscv64-unknown-elf-
 ```
 
-期望：UART 打印 `Booting..` / `Press ENTER to continue..`；`ICESTORM_LC: 5141/ 7680`
+期望：UART 打印 `Booting..` / `Press ENTER to continue..`；`ICESTORM_LC: 5233/ 7680`（注：加注释会改变源码行号，yosys 的优化对行号敏感，
+LC 数字会有几十个的波动，逻辑完全不变）
 
 产物：`vendor/picorv32/picosoc/hx8kdemo.bin`（135100 字节）
 
@@ -228,7 +233,7 @@ make bit PCF=constraints/myboard.pcf TOP=my_top DEVICE=hx8k PACKAGE=ct256 FREQ_M
 | 工程 | 内容 | 实测结果 |
 | --- | --- | --- |
 | picorv32 | RISC-V CPU 核 + 指令测试 | `ALL TESTS PASSED.`（90838 条指令，CPI 4.58） |
-| picosoc | CPU + SPI Flash + UART 的完整 SoC | UART 打印 `Booting..`；5141/7680 LC |
+| picosoc | CPU + SPI Flash + UART 的完整 SoC | UART 打印 `Booting..`；5233/7680 LC |
 | icestick-t03-inv | 教程 T03 非门（已迁移到 nextpnr） | 3 个 LC，`inv.bin` 32220 B |
 | femtosoc | FemtoRV 的 RISC-V SoC | HX1K 溢出 1303/1280；UP5K 通过 2395/5280，17.89 MHz |
 

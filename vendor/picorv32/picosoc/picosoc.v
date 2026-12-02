@@ -17,6 +17,8 @@
  *
  */
 
+// 中文说明：PicoSoC 顶层：PicoRV32 核 + SPI Flash 控制器 + 串口 + 存储器。
+
 `ifndef PICORV32_REGS
 `ifdef PICORV32_V
 `error "picosoc.v must be read before picorv32.v!"
@@ -31,6 +33,7 @@
 
 // this macro can be used to check if the verilog files in your
 // design are read in the correct order.
+// 这个宏可用来检查你的设计文件是否按正确顺序读入。
 `define PICOSOC_V
 
 module picosoc (
@@ -221,6 +224,7 @@ endmodule
 
 // Implementation note:
 // Replace the following two modules with wrappers for your SRAM cells.
+// 实现说明：把下面两个模块替换成你自己 SRAM 单元（block RAM）的包装模块。
 
 module picosoc_regs (
 	input clk, wen,

@@ -30,7 +30,7 @@ Upstream URLs, commit SHAs, licences and local patches are recorded in
 | Project | Command | Expected |
 | --- | --- | --- |
 | picorv32 | `make -C vendor/picorv32 test TOOLCHAIN_PREFIX=riscv64-unknown-elf- COMPRESSED_ISA=` | `ALL TESTS PASSED.` (90838 instructions) |
-| picosoc | `make -C vendor/picorv32/picosoc hx8kdemo_fw.hex hx8ksim hx8kdemo.bin CROSS=riscv64-unknown-elf-` | UART prints `Booting..`; 5141/7680 LC |
+| picosoc | `make -C vendor/picorv32/picosoc hx8kdemo_fw.hex hx8ksim hx8kdemo.bin CROSS=riscv64-unknown-elf-` | UART prints `Booting..`; 5233/7680 LC（加中文注释后行号变化，逻辑不变） |
 | icestick-t03-inv | `make -C vendor/icestick-t03-inv sim sint` | `FIN de la simulacion`; 3 LC |
 | femtosoc | `make -C vendor/femtosoc ICESTICK.synth` (must fail: 1303/1280) then `ICEBREAKER.synth` (2395/5280) | |
 

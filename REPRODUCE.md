@@ -203,7 +203,7 @@ Press ENTER to continue..
 综合结果：
 
 ```
-ICESTORM_LC: 5141 / 7680   (66%)
+ICESTORM_LC: 5233 / 7680   (68%)
 Max frequency: 40.92 MHz (PASS at 12.00 MHz)
 ```
 

@@ -1,6 +1,8 @@
 #!/bin/sh
 # Run every vendored project end to end and report PASS/FAIL.
+# 依次跑完所有工程，最后输出 PASS/FAIL 汇总。
 # Expects the toolchain from setup.sh or setup-offline.sh to be installed.
+# 前提：已经用 setup.sh 或 setup-offline.sh 装好工具链。
 set -u
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -19,6 +21,7 @@ record() {
 log() { echo; echo "=============================================================="; echo "  $*"; echo "=============================================================="; }
 
 # ---------------------------------------------------------------- blink
+# 第 1 项：自己的 LED 闪烁设计，仿真 + 静态检查 + 生成 bitstream
 log "1/5  myfpga blink  (仿真 + lint + bitstream)"
 if make clean >/dev/null 2>&1 && make sim lint bit >/tmp/run_blink.log 2>&1 \
         && grep -q "PASS: .* toggles" /tmp/run_blink.log && [ -f build/blink.bin ]; then
@@ -28,6 +31,7 @@ else
 fi
 
 # ---------------------------------------------------------------- picorv32
+# 第 2 项：RISC-V CPU，跑完整指令测试
 log "2/5  picorv32  (RISC-V CPU 完整测试)"
 if make -C vendor/picorv32 clean >/dev/null 2>&1 \
         && make -C vendor/picorv32 test TOOLCHAIN_PREFIX=riscv64-unknown-elf- COMPRESSED_ISA= \
@@ -39,6 +43,7 @@ else
 fi
 
 # ---------------------------------------------------------------- picosoc
+# 第 3 项：SoC，编译 C 固件、跑整个 SoC 仿真、生成 bitstream
 log "3/5  picosoc  (C 固件 + SoC 仿真 + bitstream)"
 PICO=vendor/picorv32/picosoc
 if make -C $PICO hx8kdemo_fw.hex hx8ksim hx8kdemo.bin CROSS=riscv64-unknown-elf- \
@@ -49,6 +54,7 @@ else
 fi
 
 # ---------------------------------------------------------------- tutorial
+# 第 4 项：教程非门，仿真 + 综合
 log "4/5  icestick-t03-inv  (非门, 已是迁移到 nextpnr 的版本)"
 TUT=vendor/icestick-t03-inv
 if make -C $TUT clean >/dev/null 2>&1 && make -C $TUT sim sint >/tmp/run_tutorial.log 2>&1 \
@@ -59,6 +65,7 @@ else
 fi
 
 # ---------------------------------------------------------------- femtosoc
+# 第 5 项：FemtoRV，HX1K 预期装不下，UP5K 应该通过
 log "5/5  femtosoc  (iCEstick 预期装不下, iCEBreaker 应通过)"
 FEMT=vendor/femtosoc
 make -C $FEMT clean >/dev/null 2>&1

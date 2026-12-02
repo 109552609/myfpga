@@ -1,5 +1,7 @@
 # iCEstick (iCE40-HX1K-TQ144)
 # 12 MHz MEMS oscillator -> pin 21
+# 12 MHz MEMS 振荡器 -> 21 号引脚
 # LED D1 (red)            -> pin 99
+# LED D1（红色）          -> 99 号引脚
 set_io clk 21
 set_io led 99

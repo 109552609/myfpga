@@ -30,3 +30,7 @@ vendor/icestick-t03-inv/*.out
 vendor/femtosoc/*.json
 vendor/femtosoc/*.asc
 vendor/femtosoc/*.bin
+
+# 本地 apt 索引由 setup-offline.sh 生成，不入库
+vendor/debs/Packages
+vendor/debs/Packages.gz
