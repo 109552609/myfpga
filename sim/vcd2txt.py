@@ -102,10 +102,18 @@ def main():
 
     selected = [i for i in names if not names[i][0].startswith("#")]
     if wanted:
-        # Filter by short name ("led") or full name ("tb.dut.led").
-        # 按短名（如 led）或全名（如 tb.dut.led）筛选信号。
-        selected = [i for i in selected
-                    if names[i][0].split(".")[-1] in wanted or names[i][0] in wanted]
+        # Filter by short name ("led"). A testbench and the DUT it instantiates
+        # often declare the same names, so keep only the first (outermost) match.
+        # 按短名（如 led）筛选。测试平台和它例化的 DUT 常有同名信号，
+        # 这里只保留最先出现的那个（即最外层的）。
+        seen = set()
+        picked = []
+        for i in selected:
+            short = names[i][0].split(".")[-1]
+            if short in wanted and short not in seen:
+                seen.add(short)
+                picked.append(i)
+        selected = picked
 
     series = {}
     for ident in selected:
@@ -116,13 +124,23 @@ def main():
     times = list(range(0, end + 1, step))
     label_width = max(len(names[i][0].split(".")[-1]) for i in series) + 1
 
+    # Pick a readable time unit: GHDL dumps in fs, which prints as huge numbers.
+    # 选择易读的时间单位：GHDL 默认用 fs，直接打印数字会很长。
+    unit, div = timescale, 1
+    for name, factor in (("s", 10**15), ("ms", 10**12), ("us", 10**9),
+                         ("ns", 10**6), ("ps", 10**3)):
+        if timescale == "1fs" and step % factor == 0 and step // factor >= 1:
+            unit, div = name, factor
+            break
+
     # Time axis: print the time every 10 columns. 时间轴：每 10 列标一次时间。
     axis = [" "] * len(times)
     for col in range(0, len(times), 10):
-        for k, ch in enumerate(str(times[col])[:10]):
-            axis[col + k] = ch
+        for k, ch in enumerate(str(times[col] // div)[:10]):
+            if col + k < len(axis):     # Last label may not fit. 最后一个时间标签可能越界。
+                axis[col + k] = ch
 
-    print(f"{path}   timescale {timescale}, 1 column = {step} {timescale}")
+    print(f"{path}   timescale {timescale}, 1 column = {step // div} {unit}")
     print(" " * label_width + "".join(axis))
 
     for ident, evs in series.items():

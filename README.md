@@ -53,6 +53,9 @@ compiler and a `yosys-config` shim that upstream projects expect):
 
 ```
 src/blink.v          LED blinker (parameterized clock divider)
+vhdl/blink.vhd       the same blinker in VHDL, for side-by-side comparison
+vhdl/blink_tb.vhd    its testbench (GHDL)
+.vscode/             editor settings: VHDL file association + recommended extension
 src/icestick_top.v   board wrapper: pins the design to a real device
 sim/blink_tb.v       self-checking testbench
 sim/vcd2txt.py       ASCII waveform renderer for headless machines
@@ -63,6 +66,7 @@ setup.sh             在线安装工具链（apt）
 setup-offline.sh     离线安装工具链（用 vendor/debs 建本地 apt 仓库）
 run-all.sh           一键跑全部工程，输出 PASS/FAIL 汇总
 tools/fetch-deps.sh  在有网机器上下载离线依赖包
+tools/vscode/        TerosHDL 插件安装包（内网离线装 VSCode 插件用）
 REPRODUCE.md         内网离线复现手册
 
 vendor/picorv32          picorv32 CPU + picosoc（SoC）
@@ -205,6 +209,54 @@ sudo unshare -n ./run-all.sh; echo "退出码=$?"
 /tmp/run_picosoc.log          /tmp/run_femtosoc_up5k.log
 ```
 
+## VHDL 与编辑器（VSCode / TerosHDL）
+
+仓库里现在两种语言并存：`src/blink.v` 和 `vhdl/blink.vhd` 是同一个 LED 闪烁器，
+可以并排对照着看。
+
+### VSCode 里 VHDL 关键字不高亮的原因
+
+VSCode 内置**不支持 VHDL**。没装扩展时，`.vhd` 文件按"纯文本"打开，
+右下角语言模式显示 `Plain Text`，所以没有任何着色。这不是配置坏了。
+
+确认方法：`Ctrl+K` 然后 `M`，如果能选到 `VHDL`，说明扩展在；
+如果列表里没有，就是没装扩展。
+
+### 安装 TerosHDL（内网离线）
+
+插件市场在内网打不开，所以安装包已经放进仓库：
+
+```sh
+# 图形界面：扩展面板右上角 ... -> Install from VSIX...
+# 或者命令行：
+code --install-extension tools/vscode/teroshdl-7.0.3.vsix
+```
+
+装完重启 VSCode，打开 `vhdl/blink.vhd`，右下角应显示 `VHDL` 且关键字有颜色。
+
+TerosHDL 注册了这些扩展名：`.vhd` `.vhdl` `.vho`（VHDL）、`.v` `.vh` `.vl`（Verilog）、
+`.sv` `.svh`（SystemVerilog）。仓库的 `.vscode/settings.json` 已写好文件关联，
+`.vscode/extensions.json` 已把 TerosHDL 列为推荐扩展。
+
+### 把 TerosHDL 接到 GHDL
+
+命令面板 → `TerosHDL: Tool Manager` → 把 GHDL 路径设为 `/usr/bin/ghdl`
+（`setup-offline.sh` 已经装好 GHDL 5.0.1）。之后就能在编辑器里点运行。
+
+不想用图形界面也可以直接用命令行：
+
+```sh
+make vhdl        # GHDL 分析 + 细化 + 仿真
+make vhdl-wave   # 再导出 VCD，有显示器开 GTKWave，否则打印 ASCII 波形
+```
+
+期望输出与 Verilog 版一致：`PASS: 20 toggles in 40 clocks`。
+
+### 限制
+
+VHDL 目前**只能仿真，不能直接综合成 iCE40 bitstream**：Debian 仓库里没有
+`ghdl-yosys-plugin`，要综合得自己从源码编译这个插件，或者用 Vivado/Quartus。
+
 ## Design
 
 `blink` toggles an LED once every `CLK_HZ / (2 * BLINK_HZ)` clock cycles.
@@ -236,6 +288,7 @@ make bit PCF=constraints/myboard.pcf TOP=my_top DEVICE=hx8k PACKAGE=ct256 FREQ_M
 | picosoc | CPU + SPI Flash + UART 的完整 SoC | UART 打印 `Booting..`；5233/7680 LC |
 | icestick-t03-inv | 教程 T03 非门（已迁移到 nextpnr） | 3 个 LC，`inv.bin` 32220 B |
 | femtosoc | FemtoRV 的 RISC-V SoC | HX1K 溢出 1303/1280；UP5K 通过 2395/5280，17.89 MHz |
+| vhdl | 同一闪烁器的 VHDL 版（GHDL） | `PASS: 20 toggles in 40 clocks` |
 
 一键跑全部并给出 PASS/FAIL 汇总：
 

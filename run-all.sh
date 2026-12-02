@@ -22,7 +22,7 @@ log() { echo; echo "============================================================
 
 # ---------------------------------------------------------------- blink
 # 第 1 项：自己的 LED 闪烁设计，仿真 + 静态检查 + 生成 bitstream
-log "1/5  myfpga blink  (仿真 + lint + bitstream)"
+log "1/6  myfpga blink  (仿真 + lint + bitstream)"
 if make clean >/dev/null 2>&1 && make sim lint bit >/tmp/run_blink.log 2>&1 \
         && grep -q "PASS: .* toggles" /tmp/run_blink.log && [ -f build/blink.bin ]; then
     record PASS "blink         $(grep -o 'PASS: .*' /tmp/run_blink.log)"
@@ -32,7 +32,7 @@ fi
 
 # ---------------------------------------------------------------- picorv32
 # 第 2 项：RISC-V CPU，跑完整指令测试
-log "2/5  picorv32  (RISC-V CPU 完整测试)"
+log "2/6  picorv32  (RISC-V CPU 完整测试)"
 if make -C vendor/picorv32 clean >/dev/null 2>&1 \
         && make -C vendor/picorv32 test TOOLCHAIN_PREFIX=riscv64-unknown-elf- COMPRESSED_ISA= \
            >/tmp/run_picorv32.log 2>&1 \
@@ -44,7 +44,7 @@ fi
 
 # ---------------------------------------------------------------- picosoc
 # 第 3 项：SoC，编译 C 固件、跑整个 SoC 仿真、生成 bitstream
-log "3/5  picosoc  (C 固件 + SoC 仿真 + bitstream)"
+log "3/6  picosoc  (C 固件 + SoC 仿真 + bitstream)"
 PICO=vendor/picorv32/picosoc
 if make -C $PICO hx8kdemo_fw.hex hx8ksim hx8kdemo.bin CROSS=riscv64-unknown-elf- \
         >/tmp/run_picosoc.log 2>&1 && [ -f $PICO/hx8kdemo.bin ]; then
@@ -55,7 +55,7 @@ fi
 
 # ---------------------------------------------------------------- tutorial
 # 第 4 项：教程非门，仿真 + 综合
-log "4/5  icestick-t03-inv  (非门, 已是迁移到 nextpnr 的版本)"
+log "4/6  icestick-t03-inv  (非门, 已是迁移到 nextpnr 的版本)"
 TUT=vendor/icestick-t03-inv
 if make -C $TUT clean >/dev/null 2>&1 && make -C $TUT sim sint >/tmp/run_tutorial.log 2>&1 \
         && grep -q "FIN de la simulacion" /tmp/run_tutorial.log && [ -f $TUT/inv.bin ]; then
@@ -66,7 +66,7 @@ fi
 
 # ---------------------------------------------------------------- femtosoc
 # 第 5 项：FemtoRV，HX1K 预期装不下，UP5K 应该通过
-log "5/5  femtosoc  (iCEstick 预期装不下, iCEBreaker 应通过)"
+log "5/6  femtosoc  (iCEstick 预期装不下, iCEBreaker 应通过)"
 FEMT=vendor/femtosoc
 make -C $FEMT clean >/dev/null 2>&1
 if make -C $FEMT ICESTICK.synth >/tmp/run_femtosoc_hx1k.log 2>&1; then
@@ -80,6 +80,15 @@ if make -C $FEMT ICEBREAKER.synth >/tmp/run_femtosoc_up5k.log 2>&1 && [ -f $FEMT
     record PASS "femtosoc/up5k $(grep -o 'ICESTORM_LC: *[0-9]*/ *[0-9]*' /tmp/run_femtosoc_up5k.log | head -1)"
 else
     record FAIL "femtosoc/up5k 见 /tmp/run_femtosoc_up5k.log"
+fi
+
+# ---------------------------------------------------------------- vhdl
+# 第 6 项：同一个闪烁设计的 VHDL 版本，用 GHDL 跑仿真
+log "6/6  vhdl  (GHDL 仿真, 与 Verilog 版对照)"
+if make vhdl >/tmp/run_vhdl.log 2>&1 && grep -q "PASS: .* toggles" /tmp/run_vhdl.log; then
+    record PASS "vhdl         $(grep -o 'PASS: .*' /tmp/run_vhdl.log | head -1)"
+else
+    record FAIL "vhdl         见 /tmp/run_vhdl.log"
 fi
 
 echo

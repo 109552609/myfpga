@@ -1,7 +1,7 @@
 # FPGA toolchain offline bundle
 # target: Debian 13 (trixie) amd64, glibc 2.41
 # created: 2026-12-02T01:07:07Z
-# packages: 121
+# packages: 124
 
 ## 工具版本
 yosys                          0.52-2
@@ -13,6 +13,7 @@ verilator                      5.032-1+b2
 gcc-riscv64-unknown-elf        14.2.0+19
 make                           4.4.1-2
 python3                        3.13.5-1
+ghdl                           5.0.1+dfsg-1+b1  (VHDL 仿真)
 
 ## 安装方式
   在仓库根目录执行 ./setup-offline.sh
@@ -139,3 +140,6 @@ f77e8aa0bf0de618f11cb0b21658a4ed60f177d63b3cf26d7fc3706b6d0eaaa9  readline-commo
 f54c92c5ce88959f6aedc71c7b01eaf2b39d6c8c3e5f02784b6ce24736dc50e4  yosys-abc_0.52-2_amd64.deb
 c950e58a1f554546a91602e5124eb05019a92040e57b0aaa43cf33b032ee9c40  yosys_0.52-2_amd64.deb
 8c27c342230503b73dfde629642c3b352e87b554e06d60cf58772f236a305ceb  zlib1g_1%3a1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb
+2cf2eef7c879d64fa453d4e54af7dd3982f2125ed75d8976f53d93659735603e  ghdl_5.0.1+dfsg-1+b1_amd64.deb
+f205ba98df92d34ee8ee05fc5f071d51c9503626879f0d5dc225510f5c2810e9  ghdl-common_5.0.1+dfsg-1+b1_amd64.deb
+f0f0a850038694de37da993d1674f8970c05b436a2cbc471478a713f798c996a  ghdl-mcode_5.0.1+dfsg-1+b1_amd64.deb

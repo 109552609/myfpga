@@ -46,7 +46,7 @@ echo "deb [trusted=yes] file://$DEBDIR ./" > "$LIST"
 $SUDO apt-get $APT_OPTS update
 $SUDO apt-get $APT_OPTS install -y --no-install-recommends \
     yosys iverilog nextpnr-ice40 fpga-icestorm fpga-icestorm-chipdb verilator gcc-riscv64-unknown-elf \
-    make python3
+    ghdl ghdl-mcode make python3
 
 # Debian's yosys package omits yosys-config, which several upstream projects call.
 # Debian 的 yosys 包没有 yosys-config，但好几个上游工程会调用它，这里补一个。

@@ -15,7 +15,7 @@ DESIGN_SRC := src/blink.v src/icestick_top.v
 SIM_SRC    := src/blink.v sim/blink_tb.v
 
 .DEFAULT_GOAL := all
-.PHONY: all sim lint synth pnr bit wave prog clean
+.PHONY: all sim lint synth pnr bit wave prog clean vhdl vhdl-wave
 
 all: sim bit
 
@@ -59,5 +59,14 @@ $(BUILD)/blink.bin: $(BUILD)/blink.asc
 prog: $(BUILD)/blink.bin
 	iceprog $<
 
+# --- VHDL side --------------------------------------------------------------
+# --- VHDL 部分：同一个闪烁设计用 GHDL 再跑一遍，方便对照两种语言 ----------------
+vhdl:
+	$(MAKE) -C vhdl sim
+
+vhdl-wave:
+	$(MAKE) -C vhdl wave
+
 clean:
+	-$(MAKE) -C vhdl clean
 	rm -rf $(BUILD)

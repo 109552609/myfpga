@@ -34,3 +34,7 @@ vendor/femtosoc/*.bin
 # 本地 apt 索引由 setup-offline.sh 生成，不入库
 vendor/debs/Packages
 vendor/debs/Packages.gz
+
+# GHDL 中间文件与仿真产物
+vhdl/work-obj08.cf
+vhdl/blink_tb

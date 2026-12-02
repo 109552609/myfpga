@@ -33,9 +33,13 @@ Upstream URLs, commit SHAs, licences and local patches are recorded in
 | picosoc | `make -C vendor/picorv32/picosoc hx8kdemo_fw.hex hx8ksim hx8kdemo.bin CROSS=riscv64-unknown-elf-` | UART prints `Booting..`; 5233/7680 LC（加中文注释后行号变化，逻辑不变） |
 | icestick-t03-inv | `make -C vendor/icestick-t03-inv sim sint` | `FIN de la simulacion`; 3 LC |
 | femtosoc | `make -C vendor/femtosoc ICESTICK.synth` (must fail: 1303/1280) then `ICEBREAKER.synth` (2395/5280) | |
+| vhdl (own) | `make vhdl` | `PASS: 20 toggles in 40 clocks` (GHDL) |
 
-`./run-all.sh` runs all of them and prints a PASS/FAIL summary; the femtosoc
+`./run-all.sh` runs all six and prints a PASS/FAIL summary; the femtosoc
 HX1K overflow counts as PASS (it is the expected outcome).
+
+VHDL is simulation-only here: Debian ships no `ghdl-yosys-plugin`, so
+`vhdl/blink.vhd` cannot be synthesised to an iCE40 bitstream with yosys.
 
 ## Offline / intranet deployment
 
@@ -77,3 +81,11 @@ Result: 6/6 PASS. Re-run this after changing the package list.
 
 Original upstream clones live in `/workspace/project/fpga-projects` (not
 tracked here) and are large; `make clean` there before copying the workspace.
+
+## Editor support
+
+`tools/vscode/teroshdl-7.0.3.vsix` holds the TerosHDL extension so the
+intranet machine can install it offline (`code --install-extension`).
+`.vscode/settings.json` maps `.vhd/.vhdl/.vho` to the `vhdl` language id;
+VSCode has no built-in VHDL support, which is why files show up as plain
+text until the extension is installed.

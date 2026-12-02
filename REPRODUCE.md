@@ -14,8 +14,9 @@
 
 | 内容 | 大小 | 位置 |
 | --- | --- | --- |
-| 源码 + 脚本 + 文档 + 5 个工程 | ~6 MB | 仓库主体 |
-| 离线依赖包（121 个 deb） | ~228 MB | `vendor/debs/` |
+| 源码 + 脚本 + 文档 + 6 个工程 | ~6 MB | 仓库主体 |
+| 离线依赖包（124 个 deb） | ~230 MB | `vendor/debs/` |
+| VSCode 插件 TerosHDL（.vsix） | 69 MB | `tools/vscode/` |
 
 ---
 
@@ -85,11 +86,24 @@ Icarus Verilog version 12.0 (stable) ()
 "nextpnr-ice40" -- Next Generation Place and Route (Version 0.7-1+b2)
 Verilator 5.032 2025-01-01 rev (Debian 5.032-1+b2)
 riscv64-unknown-elf-gcc (14.2.0+19) 14.2.0
+GHDL 5.0.1 (Debian 5.0.1+dfsg-1+b1) [Dunoon edition]
 
 完成。下一步: ./run-all.sh
 ```
 
 需要 sudo 权限，耗时约 1~2 分钟。
+
+### 3.1 编辑器插件（可选，只在用 VSCode 时做）
+
+VSCode 内置不支持 VHDL，`.vhd` 文件会按纯文本打开、没有任何着色。插件市场在
+内网打不开，所以安装包也一起带过来了：
+
+```sh
+code --install-extension tools/vscode/teroshdl-7.0.3.vsix
+```
+
+装完重启 VSCode，打开 `vhdl/blink.vhd` 应看到 VHDL 关键字着色。
+详见 `tools/vscode/README.md`。
 
 ---
 
