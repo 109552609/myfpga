@@ -8,6 +8,8 @@
 | `teroshdl-7.0.3.vsix` | 7.0.3 | 69 MB | `06ddf589ad17e2c4107d112af0f3d5106b7fa067bf3a86f4c906d89303514ac9` |
 
 来源：VSCode Marketplace，扩展 ID `teros-technology.teroshdl`。
+要求 VSCode **1.74.0 或更新**（`engines.vscode: ^1.74.0`）；版本太旧会提示装不上，
+先把 VSCode 升级到内网允许的最新版。
 
 ## 安装
 
