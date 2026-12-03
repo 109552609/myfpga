@@ -18,9 +18,12 @@ for %%D in ("%~dp0..\oss-cad-suite" "%~dp0..\..\oss-cad-suite" "C:\oss-cad-suite
 echo.
 echo ERROR: OSS CAD Suite not found.
 echo.
-echo   1. Download oss-cad-suite-windows-x64-YYYYMMDD.tgz and extract it,
-echo      for example to C:\oss-cad-suite
-echo   2. Or point to your copy:   set OSS_CAD_SUITE=D:\tools\oss-cad-suite
+echo Searched these locations:
+for %%P in ("%~dp0..\oss-cad-suite" "%~dp0..\..\oss-cad-suite" "C:\oss-cad-suite" "%USERPROFILE%\oss-cad-suite" "%LOCALAPPDATA%\oss-cad-suite") do echo   %%~fP
+echo.
+echo Point to your copy, for example:
+echo   set  OSS_CAD_SUITE=D:\fpga\oss-cad-suite     ^(this window only^)
+echo   setx OSS_CAD_SUITE=D:\fpga\oss-cad-suite     ^(all new windows^)
 echo.
 echo See docs\WINDOWS.md for details.
 echo.

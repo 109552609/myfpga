@@ -34,6 +34,33 @@ setx OSS_CAD_SUITE "D:\tools\oss-cad-suite"
 5. `%USERPROFILE%\oss-cad-suite`
 6. `%LOCALAPPDATA%\oss-cad-suite`
 
+## 1.5 套件和仓库不在一个地方怎么办
+
+GitHub 上点 "Download ZIP" 解压后通常是 `myfpga-main\myfpga-main\`，套了两层，
+这很正常，进内层那个目录就行。
+
+如果套件和仓库离得远，比如：
+
+```
+D:\fpga\oss-cad-suite\              ← 套件
+D:\code\myfpga-main\myfpga-main\   ← 仓库
+```
+
+自动查找够不着，必须设环境变量：
+
+```bat
+setx OSS_CAD_SUITE "D:\fpga\oss-cad-suite"
+```
+
+**然后关掉当前窗口，重新开一个 cmd**（`setx` 不影响已打开的窗口）：
+
+```bat
+cd /d D:\code\myfpga-main\myfpga-main
+windows\run-all.bat
+```
+
+忘了设、或者路径写错时，脚本会列出它找过的每一个位置，照着报错改就行。
+
 ## 2. 用法
 
 双击或在 cmd 里运行：
