@@ -5,22 +5,34 @@
 
 ## 1. 准备工具链
 
-下载 `oss-cad-suite-windows-x64-YYYYMMDD.tgz`（约 580 MB），用 7-Zip 或
-`tar -xzf` 解压。建议放到 `C:\oss-cad-suite`，这样脚本能自动找到。
+下载 `oss-cad-suite-windows-x64-YYYYMMDD.tgz`（约 580 MB，解压后约 2.1 GB）。
+**放哪个盘都行**，不一定要在 C 盘。
 
-放在别处也行，设置一个环境变量即可：
+三种放法，任选一种：
+
+| 放法 | 要不要配置 |
+| --- | --- |
+| 放在仓库里：`myfpga\oss-cad-suite\` | 不用，自动找到 |
+| 放在仓库旁边：`D:\fpga\oss-cad-suite\`（和 `myfpga` 平级） | 不用，自动找到 |
+| 放任意位置：`D:\tools\oss-cad-suite\` | 要设环境变量 |
+
+设环境变量（永久生效，之后新开的窗口都能用）：
 
 ```bat
-set OSS_CAD_SUITE=D:\tools\oss-cad-suite
+setx OSS_CAD_SUITE "D:\tools\oss-cad-suite"
 ```
+
+> `setx` 只对**新开**的命令行窗口生效，当前窗口要关掉重开。
+> 只想临时用一次的话，用 `set` 而不是 `setx`。
 
 `env.bat` 的查找顺序：
 
 1. `%OSS_CAD_SUITE%`
-2. 仓库同级的 `oss-cad-suite\`（即把解压目录放在仓库旁边）
-3. `C:\oss-cad-suite`
-4. `%USERPROFILE%\oss-cad-suite`
-5. `%LOCALAPPDATA%\oss-cad-suite`
+2. `<仓库>\oss-cad-suite\`
+3. `<仓库的上一级>\oss-cad-suite\`
+4. `C:\oss-cad-suite`
+5. `%USERPROFILE%\oss-cad-suite`
+6. `%LOCALAPPDATA%\oss-cad-suite`
 
 ## 2. 用法
 

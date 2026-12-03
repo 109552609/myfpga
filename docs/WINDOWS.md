@@ -49,18 +49,29 @@ bitstream 生成。这条路我实测过，产物和 Linux 版**逐字节相同*
 里面包含：`yosys.exe`、`iverilog.exe`、`vvp.exe`、`nextpnr-ice40.exe`、
 `icepack.exe`、`iceprog.exe`、`gtkwave.exe`、`verilator.exe`。
 
-### B2. 解压
+### B2. 解压（C 盘不是必须的）
 
-用 7-Zip，或者在 cmd / PowerShell 里：
+解压后约 **2.1 GB**。放哪个盘都行，脚本支持三种放法：
+
+| 放法 | 要不要配置 |
+| --- | --- |
+| 仓库里：`myfpga\oss-cad-suite\` | 不用 |
+| 仓库旁边：`D:\fpga\oss-cad-suite\`（与 `myfpga` 平级） | 不用 |
+| 任意位置：`D:\tools\oss-cad-suite\` | 要设 `OSS_CAD_SUITE` |
+
+C 盘空间紧张就放 D 盘：
 
 ```bat
-mkdir C:\oss-cad-suite
-tar -xzf %USERPROFILE%\Downloads\oss-cad-suite-windows-x64-*.tgz -C C:\oss-cad-suite --strip-components=1
+tar -xzf %USERPROFILE%\Downloads\oss-cad-suite-windows-x64-*.tgz -C D:\tools --strip-components=1
+setx OSS_CAD_SUITE "D:\tools\oss-cad-suite"
 ```
 
-> 注意 `--strip-components=1`：压缩包顶层有个 `oss-cad-suite\` 目录，
-> 不去掉的话会变成 `C:\oss-cad-suite\oss-cad-suite\`，脚本就找不到了。
-> 如果懒得处理，解压到 `C:\` 也行，自然得到 `C:\oss-cad-suite\`。
+`setx` 写入用户环境变量，**新开的窗口**才生效；当前窗口想立刻用就再执行
+`set OSS_CAD_SUITE=D:\tools\oss-cad-suite`。
+
+> `--strip-components=1` 不能省：压缩包顶层有个 `oss-cad-suite\` 目录，
+> 不去掉会变成 `D:\tools\oss-cad-suite\oss-cad-suite\`，脚本就找不到了。
+> 7-Zip 图形界面里可以直接把 `oss-cad-suite` 文件夹拖出来，效果一样。
 
 验证一下：
 

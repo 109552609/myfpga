@@ -1,13 +1,14 @@
 @echo off
 rem 定位 OSS CAD Suite 并设置 PATH。
-rem 查找顺序: %OSS_CAD_SUITE% -> 仓库同级 oss-cad-suite -> C:\oss-cad-suite
-rem           -> %USERPROFILE%\oss-cad-suite -> %LOCALAPPDATA%\oss-cad-suite
+rem 查找顺序: %OSS_CAD_SUITE% -> 仓库内 oss-cad-suite -> 仓库旁边 oss-cad-suite
+rem           -> C:\oss-cad-suite -> %USERPROFILE%\oss-cad-suite -> %LOCALAPPDATA%\oss-cad-suite
+rem 放在 D 盘等任意位置都可以, 用 setx OSS_CAD_SUITE 指定即可。
 rem 输出一律用英文: Windows 控制台默认代码页可能是 936, 中文会乱码。
 setlocal EnableExtensions
 
 if defined OSS_CAD_SUITE if exist "%OSS_CAD_SUITE%\environment.bat" goto :found
 
-for %%D in ("%~dp0..\oss-cad-suite" "C:\oss-cad-suite" "%USERPROFILE%\oss-cad-suite" "%LOCALAPPDATA%\oss-cad-suite") do (
+for %%D in ("%~dp0..\oss-cad-suite" "%~dp0..\..\oss-cad-suite" "C:\oss-cad-suite" "%USERPROFILE%\oss-cad-suite" "%LOCALAPPDATA%\oss-cad-suite") do (
     if exist "%%~fD\environment.bat" (
         set "OSS_CAD_SUITE=%%~fD"
         goto :found
