@@ -33,12 +33,12 @@ compiler and a `yosys-config` shim that upstream projects expect):
 
 ## 内网 / 离线部署
 
-依赖包已随仓库提供：`vendor/debs/` 里是 121 个 deb（约 228 MB），clone 或下载 ZIP
+依赖包已随仓库提供：`vendor/debs/` 里是 124 个 deb（约 230 MB），clone 或下载 ZIP
 就全都有了，不需要另外下载任何东西。目标机器不能联网时：
 
 ```sh
 ./setup-offline.sh     # 用 vendor/debs 建本地 apt 仓库并安装
-./run-all.sh           # 一键验证：6 项全 PASS
+./run-all.sh           # 一键验证：7 项全 PASS
 ```
 
 完整步骤见 **[REPRODUCE.md](REPRODUCE.md)**，包括：
@@ -49,6 +49,10 @@ compiler and a `yosys-config` shim that upstream projects expect):
 - 系统版本不匹配时的替代方案；
 - 我怎么在一个断网的干净 Debian 13 里验证这套包确实可用。
 
+**Windows 10 用户请看 [docs/WINDOWS.md](docs/WINDOWS.md)**：离线包是 Debian amd64 的
+`.deb`，Windows 原生装不了，需要走 WSL2（仓库原样可用）。先跑
+`./setup-offline.sh --check` 可以确认当前机器是否支持。
+
 ## 仓库里有什么
 
 ```
@@ -58,6 +62,7 @@ vhdl/blink_tb.vhd    its testbench (GHDL)
 .vscode/             editor settings: VHDL file association + recommended extension
 src/icestick_top.v   board wrapper: pins the design to a real device
 sim/blink_tb.v       self-checking testbench
+sim/blink_clk_mismatch_tb.v  时钟参数写错会怎样（可复现实验）
 sim/vcd2txt.py       ASCII waveform renderer for headless machines
 constraints/         pin constraints (.pcf)
 build/               generated output (git-ignored)
@@ -66,8 +71,10 @@ setup.sh             在线安装工具链（apt）
 setup-offline.sh     离线安装工具链（用 vendor/debs 建本地 apt 仓库）
 run-all.sh           一键跑全部工程，输出 PASS/FAIL 汇总
 tools/fetch-deps.sh  在有网机器上下载离线依赖包
-tools/vscode/        TerosHDL 插件安装包（内网离线装 VSCode 插件用）
+tools/vscode/        4 个 VSCode 插件安装包 + 一键安装脚本（内网离线用）
+docs/WINDOWS.md      Windows 10 上的用法（WSL2 路线）
 REPRODUCE.md         内网离线复现手册
+.gitattributes       全仓库 LF 行尾，防止 Windows 上 clone 后脚本报错
 
 vendor/picorv32          picorv32 CPU + picosoc（SoC）
 vendor/icestick-t03-inv  教程 T03 非门（已迁移到 nextpnr）

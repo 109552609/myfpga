@@ -18,6 +18,62 @@ APT_OPTS="-o Dir::Etc::sourcelist=$LIST -o Dir::Etc::sourceparts=- -o APT::Get::
 
 if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
 
+# --- platform check ---------------------------------------------------------
+# The bundle is Debian 13 (trixie) amd64. Debian derivatives are fine; Windows,
+# macOS, Fedora and arm64 cannot install these packages, and letting apt fail
+# gives a message nobody can act on.
+# 离线包是 Debian 13 amd64 的。Debian 系可用；Windows/macOS/Fedora/arm64 装不了，
+# 与其让 apt 报一堆看不懂的错，不如在这里说清楚。
+OS_RELEASE_FILE=${OS_RELEASE_FILE:-/etc/os-release}
+ARCH=${FPGA_ARCH_OVERRIDE:-$(uname -m 2>/dev/null || echo unknown)}
+
+detect_os() {
+    [ -r "$OS_RELEASE_FILE" ] || { printf 'unknown'; return; }
+    ( . "$OS_RELEASE_FILE" 2>/dev/null; printf '%s' "${ID:-unknown}" )
+}
+
+OS_ID=$(detect_os)
+
+platform_supported() {
+    case "$OS_ID" in
+        debian|ubuntu|linuxmint|pop|raspbian|kali|devuan|elementary|zorin|neon) ;;
+        *) return 1 ;;
+    esac
+    [ "$ARCH" = "x86_64" ]
+}
+
+if [ "${1:-}" = "--check" ]; then
+    printf '系统: %s   架构: %s\n' "$OS_ID" "$ARCH"
+    if platform_supported; then
+        echo "支持: 可以运行 ./setup-offline.sh"
+        exit 0
+    fi
+    echo "不支持: 离线包是 Debian 系 amd64 的，详见 docs/WINDOWS.md"
+    exit 1
+fi
+
+if [ "${FPGA_SKIP_PLATFORM_CHECK:-0}" != "1" ] && ! platform_supported; then
+    cat >&2 <<EOF
+本仓库的离线工具链只支持 Debian 系 Linux (amd64)。
+The bundled toolchain only supports Debian-family Linux on amd64.
+
+    检测到 / Detected: 系统 ${OS_ID}, 架构 ${ARCH}
+    需要   / Required: Debian/Ubuntu 系, x86_64
+
+三条可行路线 / Three options:
+  1. WSL2 + VSCode Remote   —— 推荐，仓库原样可用（Windows 10 请看 docs/WINDOWS.md）
+  2. Linux 虚拟机            —— 等价于目标机器，最稳
+  3. 原生 Windows 工具链     —— 见 docs/WINDOWS.md 的"路线 B"
+
+先自检当前机器:
+    ./setup-offline.sh --check
+
+确认要强行继续（例如已自行装好依赖）:
+    FPGA_SKIP_PLATFORM_CHECK=1 ./setup-offline.sh
+EOF
+    exit 1
+fi
+
 if ! ls "$DEBDIR"/*.deb >/dev/null 2>&1; then
     cat >&2 <<EOF
 离线依赖包不存在: $DEBDIR/*.deb

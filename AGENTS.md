@@ -9,6 +9,9 @@ Open-source FPGA flow, no vendor tools. Target board: iCEstick (iCE40-HX1K-TQ144
 - `make wave` – GTKWave when `$DISPLAY` is set, else `sim/vcd2txt.py` (headless)
 - `make lint` – Verilator
 - `make bit` – Yosys -> nextpnr-ice40 -> icepack, output in `build/`
+- `./setup-offline.sh --check` – platform self-test (Debian-family amd64 only);
+  the script refuses to run elsewhere with an actionable message instead of an
+  `apt-get: command not found` trace. Override with `FPGA_SKIP_PLATFORM_CHECK=1`.
 - `make mismatch` – clock-parameter bug demo: DUT believes 12 MHz while the
   testbench drives 50 MHz (`SCALE=1000` keeps it fast). `mismatch-real` uses the
   real frequencies, `mismatch-slow` swaps the mistake. Self-checks that the
@@ -22,6 +25,9 @@ Open-source FPGA flow, no vendor tools. Target board: iCEstick (iCE40-HX1K-TQ144
   IO pins exist; an unknown name fails with "package does not have a pin named".
 - nextpnr `--freq` is what produces the timing check; the JSON report in
   `build/blink.rpt` holds `fmax` and `utilization`.
+- The offline bundle is Debian 13 amd64 only. Windows users must go through WSL2
+  (`docs/WINDOWS.md`); `.gitattributes` pins LF so a Windows clone does not break
+  the shell scripts with `$'\r': command not found`.
 - `--freq` and the design's `CLK_HZ` parameter are independent declarations and
   must agree. 12 MHz is currently repeated in `blink.v`, `icestick_top.v` and
   the `Makefile`; changing board means changing all three.

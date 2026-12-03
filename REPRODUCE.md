@@ -122,12 +122,13 @@ VSCode 内置不支持 VHDL，`.vhd` 文件会按纯文本打开、没有任何�
   PASS  tutorial      非门 3 个 LC
   PASS  femtosoc/hx1k 如预期溢出 ICESTORM_LC:  1303/ 1280
   PASS  femtosoc/up5k ICESTORM_LC:  2395/ 5280
+  PASS  vhdl          PASS: 20 toggles in 40 clocks
 
-  通过 6 项, 失败 0 项
+  通过 7 项, 失败 0 项
   各步骤完整日志: /tmp/run_*.log
 ```
 
-耗时约 3~4 分钟。**只要这 6 项全 PASS，说明环境完全正常。**
+耗时约 3~4 分钟。**只要这 7 项全 PASS，说明环境完全正常。**
 
 注意第 5 项是「预期失败」：iCEstick 的 HX1K 芯片装不下 FemtoRV，报资源溢出才是对的。
 
@@ -340,7 +341,7 @@ sudo mount --bind /dev /tmp/chroot/dev
 sudo unshare -n chroot /tmp/chroot /bin/bash -c 'cd /work && ./setup-offline.sh && ./run-all.sh'
 ```
 
-结果：**6 项全 PASS，0 失败**。
+结果：**7 项全 PASS，0 失败**。
 
 这个验证过程本身抓出了两个真实问题（都已修好）：
 
@@ -380,7 +381,7 @@ sudo unshare -n ./run-all.sh
 ## 9. 常见问题
 
 **Q: `./setup-offline.sh` 报 `离线依赖包不存在`**
-A: `vendor/debs/` 里应该有 121 个 deb。没有的话，说明下载被中断或用了旧的浅克隆，
+A: `vendor/debs/` 里应该有 124 个 deb。没有的话，说明下载被中断或用了旧的浅克隆，
 重新 clone 一次（或 `git checkout main && git pull`）。
 
 **Q: apt 报 `Release file is not valid yet` 或签名错误**
