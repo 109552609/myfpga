@@ -49,9 +49,11 @@ compiler and a `yosys-config` shim that upstream projects expect):
 - 系统版本不匹配时的替代方案；
 - 我怎么在一个断网的干净 Debian 13 里验证这套包确实可用。
 
-**Windows 10 用户请看 [docs/WINDOWS.md](docs/WINDOWS.md)**：离线包是 Debian amd64 的
-`.deb`，Windows 原生装不了，需要走 WSL2（仓库原样可用）。先跑
-`./setup-offline.sh --check` 可以确认当前机器是否支持。
+**Windows 10 用户请看 [docs/WINDOWS.md](docs/WINDOWS.md)**。离线包是 Debian amd64 的
+`.deb`，Windows 上装不了；但仓库自带 `windows\*.bat`，配合
+[OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) 的 Windows 版
+就能在**原生 Windows** 上跑通仿真和 bitstream（不需要 WSL、bash、make），
+实测产物与 Linux 版逐字节相同。装了 WSL2 的话也可以直接用 `./setup-offline.sh`。
 
 ## 仓库里有什么
 
@@ -72,7 +74,8 @@ setup-offline.sh     离线安装工具链（用 vendor/debs 建本地 apt 仓�
 run-all.sh           一键跑全部工程，输出 PASS/FAIL 汇总
 tools/fetch-deps.sh  在有网机器上下载离线依赖包
 tools/vscode/        4 个 VSCode 插件安装包 + 一键安装脚本（内网离线用）
-docs/WINDOWS.md      Windows 10 上的用法（WSL2 路线）
+windows/             原生 Windows 批处理脚本（不需要 WSL/bash/make）
+docs/WINDOWS.md      Windows 10 上的用法（原生 / WSL2 / 虚拟机三条路线）
 REPRODUCE.md         内网离线复现手册
 .gitattributes       全仓库 LF 行尾，防止 Windows 上 clone 后脚本报错
 

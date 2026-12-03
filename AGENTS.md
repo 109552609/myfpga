@@ -9,6 +9,12 @@ Open-source FPGA flow, no vendor tools. Target board: iCEstick (iCE40-HX1K-TQ144
 - `make wave` – GTKWave when `$DISPLAY` is set, else `sim/vcd2txt.py` (headless)
 - `make lint` – Verilator
 - `make bit` – Yosys -> nextpnr-ice40 -> icepack, output in `build/`
+- `windows\*.bat` – native Windows flow (no WSL/bash/make): `env.bat` finds an
+  OSS CAD Suite install and puts it on PATH, then `sim.bat` / `build.bat` /
+  `prog.bat` / `wave.bat` / `run-all.bat` mirror the Makefile targets. Output is
+  English on purpose (console codepage 936 would garble Chinese; `chcp 65001`
+  breaks batch parsing on some cmd builds). Verified under Wine with the real
+  Windows binaries: bitstream md5 matches the Linux build byte for byte.
 - `./setup-offline.sh --check` – platform self-test (Debian-family amd64 only);
   the script refuses to run elsewhere with an actionable message instead of an
   `apt-get: command not found` trace. Override with `FPGA_SKIP_PLATFORM_CHECK=1`.

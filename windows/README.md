@@ -1,0 +1,53 @@
+# Windows 脚本（不需要 WSL / bash / make）
+
+这一组 `.bat` 让仓库在**原生 Windows** 上跑起来。只依赖一个东西：
+[OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) 的 Windows 版。
+
+## 1. 准备工具链
+
+下载 `oss-cad-suite-windows-x64-YYYYMMDD.tgz`（约 580 MB），用 7-Zip 或
+`tar -xzf` 解压。建议放到 `C:\oss-cad-suite`，这样脚本能自动找到。
+
+放在别处也行，设置一个环境变量即可：
+
+```bat
+set OSS_CAD_SUITE=D:\tools\oss-cad-suite
+```
+
+`env.bat` 的查找顺序：
+
+1. `%OSS_CAD_SUITE%`
+2. 仓库同级的 `oss-cad-suite\`（即把解压目录放在仓库旁边）
+3. `C:\oss-cad-suite`
+4. `%USERPROFILE%\oss-cad-suite`
+5. `%LOCALAPPDATA%\oss-cad-suite`
+
+## 2. 用法
+
+双击或在 cmd 里运行：
+
+| 脚本 | 等价命令 | 作用 |
+| --- | --- | --- |
+| `run-all.bat` | `make` | 仿真 + 生成 bitstream，输出 PASS/FAIL 汇总 |
+| `sim.bat` | `make sim` | iverilog 编译 testbench，vvp 运行 |
+| `build.bat` | `make bit` | yosys → nextpnr-ice40 → icepack |
+| `prog.bat` | `make prog` | 用 iceprog 烧进板子 |
+| `wave.bat` | `make wave` | 用 GTKWave 打开 `build\blink.vcd` |
+
+`env.bat` 不单独运行，它被上面几个脚本调用，负责找到套件并配好 PATH。
+
+## 3. 输出为什么是英文
+
+Windows 控制台的默认代码页可能是 936（GBK），中文输出会变成乱码；改成
+`chcp 65001` 又会和某些老版本 cmd 的批处理解析冲突。所以脚本的**输出**用英文，
+**注释和文档**用中文。源码和 testbench 的输出不受影响。
+
+## 4. 已知限制
+
+- **VHDL 不能综合**：OSS CAD Suite 的 `ghdl-yosys-plugin` 只提供 linux-x64 和
+  darwin-arm64，Windows 版没有。VHDL 只能仿真，而且要另外装 GHDL 的 Windows 版
+  （不在这个套件里）。Verilog 部分不受影响。
+- **`vendor/` 里的工程跑不了**：picorv32 / picosoc / FemtoRV 需要 bash 脚本和
+  riscv64 交叉编译器，Windows 上没有。
+- **烧录需要驱动**：`iceprog` 通过 libusb 访问 USB，第一次用要先装驱动（见
+  [docs/WINDOWS.md](../docs/WINDOWS.md) 的 B5 小节）。

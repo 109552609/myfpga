@@ -6,3 +6,6 @@
 *.vsix binary
 *.bin  binary
 *.vcd  binary
+
+# 批处理必须是 CRLF，否则 cmd 的 goto/label 可能解析失败
+*.bat text eol=crlf
